@@ -58,7 +58,7 @@
 .item.compacto > strong {
     margin: 0;
     font-size: 0.78rem;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 18px;
     color: #64748b;
     white-space: nowrap;
@@ -92,7 +92,7 @@
     height: 30px;
     padding: 0 6px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 500;
     color: #000;
     white-space: nowrap;
 }
@@ -217,3 +217,29 @@
 .avaliar.enviando { opacity: .6; pointer-events: none; }
 .avaliar-msg { min-height: 1.1em; font-size: 0.8rem; color: #475569; text-align: center; }
 .avaliar-isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+
+/* =====================================================================
+   VISUAL MODERNO (inspirado no site da Avast): fonte Inter, peso leve,
+   só o NOME do card em negrito; botões em formato de pílula
+   ===================================================================== */
+body, button, input, select, textarea {
+    font-family: 'Inter', 'Montserrat', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+body { -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
+
+/* única coisa em negrito: o nome do card */
+.item h3 { font-weight: 700; letter-spacing: -0.01em; }
+.item > strong { font-weight: 400; }
+
+/* redes sociais e macrofiltros: peso normal/médio, sem negrito */
+.social-link,
+.social-link.acao-compacta,
+.item .social-link { font-family: inherit; font-weight: 500; }
+.macro-chip { font-family: inherit; font-weight: 500; font-size: 0.8rem; }
+.card-toggle { font-weight: 500; }
+
+/* cards e botões mais "limpos" */
+.item { border-radius: 16px; }
+.social-link.acao-compacta { border-radius: 999px; }
+.macro-chip { border-radius: 16px; }
