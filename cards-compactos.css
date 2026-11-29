@@ -220,26 +220,20 @@
 
 
 /* =====================================================================
-   VISUAL MODERNO (inspirado no site da Avast): fonte Inter, peso leve,
-   só o NOME do card em negrito; botões em formato de pílula
+   PESO DA FONTE: só o NOME do card em negrito (a fonte continua a Montserrat)
    ===================================================================== */
-body, button, input, select, textarea {
-    font-family: 'Inter', 'Montserrat', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-}
-body { -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
-
-/* única coisa em negrito: o nome do card */
-.item h3 { font-weight: 700; letter-spacing: -0.01em; }
+.item h3 { font-weight: 700; }
 .item > strong { font-weight: 400; }
 
-/* redes sociais e macrofiltros: peso normal/médio, sem negrito */
+/* redes sociais (card compacto e expandido) e macrofiltros: sem negrito */
 .social-link,
+.social-link *,
 .social-link.acao-compacta,
-.item .social-link { font-family: inherit; font-weight: 500; }
-.macro-chip { font-family: inherit; font-weight: 500; font-size: 0.8rem; }
+.item .social-link,
+.item .social-link span { font-weight: 500; }
+.macro-chip { font-weight: 500; font-size: 0.8rem; }
 .card-toggle { font-weight: 500; }
 
-/* cards e botões mais "limpos" */
+/* botões em pílula e cantos mais suaves */
 .item { border-radius: 16px; }
 .social-link.acao-compacta { border-radius: 999px; }
-.macro-chip { border-radius: 16px; }

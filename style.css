@@ -403,7 +403,7 @@ button:hover {
 
   text-decoration: none;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: #162d60;
 
   box-shadow: 0 4px 10px rgba(0,0,0,0.12);
@@ -447,7 +447,7 @@ button:hover {
 /* Textos das redes sociais pretos e em negrito */
 .social-link span {
   color: #000000;     /* preto */
-  font-weight: 700;   /* negrito */
+  font-weight: 500;   /* peso médio (sem negrito) */
 }
 
 /* Texto com link sem cápsula */
@@ -461,7 +461,7 @@ button:hover {
   font-family: inherit;   /* garante herança */
   text-decoration: none;
   color: #162d60;
-  font-weight: 700;       /* negrito Montserrat */
+  font-weight: 500;
 }
 
 .link-texto a:hover {
@@ -741,7 +741,7 @@ body {
 /* Botão compartilhar – padrão visual das redes */
 .share-card {
   font-family: 'Montserrat', Arial, sans-serif;
-  font-weight: 700;
+  font-weight: 500;
 
   background-color: #f8f8fa; /* branco creme */
   color: #333;
