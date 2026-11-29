@@ -25,7 +25,7 @@ const CONFIG = {
     instaPadrao: 'patosservicos_pb',             // usado no cartão de visita se o card não tiver Instagram
     fundoCartao: 'imagens_icons/background-patos.png', // fundo do cartão de visita
     // ---- ajustes gerais ----
-    itensPorPagina: 10,
+    itensPorPagina: 12,
     textoLongo: 90,         // parágrafos maiores que isso ficam alinhados à esquerda
     corteTolerancia: 40     // só recorta a descrição se o excesso passar de ~40px (a altura máxima fica em --corpo-max, no CSS)
 };
