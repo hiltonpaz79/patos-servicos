@@ -13,10 +13,13 @@
     .catalog { grid-template-columns: 1fr; gap: 0.9rem; }
 }
 
-/* ---------- Card COMPACTO: arte pequena à esquerda, dados à direita ---------- */
+/* ---------- Card COMPACTO: arte à esquerda, 4 linhas fixas à direita (tudo alinhado entre os cards) ----------
+   linha 1: nome (1 linha) · linha 2: subtítulo (1 linha, reserva o espaço mesmo se vazio)
+   linha 3: botões WhatsApp/Instagram · linha 4: estrelas (esq.) e setinha de expandir (dir.) */
 .item.compacto {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: 22px 18px auto 30px;
     column-gap: 12px;
     row-gap: 0;
     align-items: start;
@@ -25,9 +28,9 @@
 }
 .catalog .item.compacto > img {
     grid-column: 1;
-    grid-row: 1 / span 5;
-    width: 88px;
-    height: 88px;
+    grid-row: 1 / -1;
+    width: 104px;
+    height: 104px;
     aspect-ratio: 1 / 1;
     object-fit: contain;
     margin: 0;
@@ -39,33 +42,36 @@
 .item.compacto > strong,
 .item.compacto > .estrelas,
 .item.compacto > .card-acoes { grid-column: 2; }
+.item.compacto > h3 { grid-row: 1; }
+.item.compacto > strong { grid-row: 2; }
+.item.compacto > .card-acoes { grid-row: 3; }
+.item.compacto > .estrelas { grid-row: 4; }
 
 .item.compacto > h3 {
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.25;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    font-size: 0.95rem;
+    line-height: 22px;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
 }
 .item.compacto > strong {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-top: 2px;
-    font-size: 0.82rem;
+    margin: 0;
+    font-size: 0.78rem;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 18px;
     color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* estrelas (aparecem quando o card tem "nota") */
-.estrelas { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.8rem; color: #475569; }
-.item:not(.compacto) .estrelas { justify-content: center; }
+/* estrelas (aparecem quando o card tem avaliações) */
+.estrelas { display: flex; align-items: center; gap: 5px; font-size: 0.74rem; color: #475569; }
+.item.compacto > .estrelas { align-self: center; justify-self: start; }
+.item:not(.compacto) .estrelas { justify-content: center; margin-top: 4px; }
 .estrelas-icones {
-    font-size: 1rem;
+    font-size: 0.9rem;
     line-height: 1;
     letter-spacing: 1px;
     background: linear-gradient(90deg, #f59e0b calc(var(--nota) / 5 * 100%), #d1d5db 0);
@@ -75,51 +81,63 @@
 }
 
 /* botões pequenos de WhatsApp / Instagram */
-.card-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.card-acoes { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 6px; }
 .item:not(.compacto) > .card-acoes { display: none; }
 .social-link.acao-compacta {
     flex: 1 1 0;
+    min-width: 0;
     justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 6px 8px;
-    font-size: 13px;
+    gap: 5px;
+    min-height: 30px;
+    height: 30px;
+    padding: 0 6px;
+    font-size: 12px;
     font-weight: 700;
     color: #000;
     white-space: nowrap;
 }
-.acao-compacta .social-icon { width: 18px; height: 18px; }
+.acao-compacta .social-icon { width: 16px; height: 16px; flex: none; }
 
-/* "Exibir completo": canto inferior direito */
+/* só a setinha de expandir/recolher (o texto continua no HTML para leitores de tela, mas fica invisível) */
 .card-toggle {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin: 8px 0 0 auto;
-    min-height: 32px;
-    padding: 4px 10px;
+    width: 34px;
+    height: 30px;
+    padding: 0;
     border: none;
     border-radius: 8px;
     background: transparent;
     color: var(--cor-tema-escura);
-    font: 600 13px 'Montserrat', Arial, sans-serif;
+    font-size: 0;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
-.item.compacto > .card-toggle { grid-column: 1 / -1; justify-self: end; margin-top: 0; }
+.item.compacto > .card-toggle { grid-column: 2; grid-row: 4; justify-self: end; align-self: center; margin: 0; }
 .card-toggle::after {
     content: "";
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-left: 8px;
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: -3px 0 0;
     border-right: 2px solid currentColor;
     border-bottom: 2px solid currentColor;
-    transform: rotate(45deg) translate(-2px, -2px);
+    transform: rotate(45deg);
     transition: transform 0.2s ease;
 }
-.card-toggle[aria-expanded="true"]::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.card-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
 .card-toggle:hover,
 .card-toggle:focus-visible { background: rgba(var(--cor-tema-escura-rgb), 0.08); color: var(--cor-tema-escura); }
 .card-toggle:focus-visible { outline: 3px solid #041e3d; outline-offset: 2px; }
+
+/* telas muito estreitas: botões só com o ícone */
+@media (max-width: 380px) {
+    .item.compacto { grid-template-columns: 88px minmax(0, 1fr); }
+    .catalog .item.compacto > img { width: 88px; height: 88px; }
+    .social-link.acao-compacta { font-size: 0; gap: 0; }
+}
 
 /* selo "Destaque" menor no card compacto: metade para fora, sem cobrir o nome */
 .item.compacto[data-secao="premium"]::before { top: -9px; right: 12px; padding: 2px 9px; font-size: 11px; }
