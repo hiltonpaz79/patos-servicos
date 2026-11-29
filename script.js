@@ -25,7 +25,7 @@ const CONFIG = {
     instaPadrao: 'patosservicos_pb',             // usado no cartão de visita se o card não tiver Instagram
     fundoCartao: 'imagens_icons/background-patos.png', // fundo do cartão de visita
     // ---- ajustes gerais ----
-    itensPorPagina: 12,
+    itensPorPagina: 10,
     textoLongo: 90,         // parágrafos maiores que isso ficam alinhados à esquerda
     corteTolerancia: 40     // só recorta a descrição se o excesso passar de ~40px (a altura máxima fica em --corpo-max, no CSS)
 };
@@ -82,13 +82,15 @@ async function carregarJson(url) {
 const RANK = { premium: 0, basico: 1, gratis: 2, vagas: 3 };
 
 async function carregarDados() {
-    const [cad, filtros, d1] = await Promise.all([
+    const [cad, filtros, d1, notas] = await Promise.all([
         carregarJson(CONFIG.cadastrosUrl),
         carregarJson(CONFIG.filtrosUrl),
-        carregarJson(`${CONFIG.apiBase}/api/cards`).catch(() => ({ cards: [] }))   // cards criados pelo formulário (D1); se falhar, o site segue só com o JSON
+        carregarJson(`${CONFIG.apiBase}/api/cards`).catch(() => ({ cards: [] })),   // cards criados pelo formulário (D1); se falhar, o site segue só com o JSON
+        carregarJson(`${CONFIG.apiBase}/api/avaliacoes`).catch(() => ({}))          // média/total de estrelas por card; se falhar, segue sem
     ]);
     const agora = Date.now();
     const todos = [...(cad.cadastros || []), ...(d1.cards || [])]
+        .map(c => { const n = notas && notas[c.id]; return n ? { ...c, nota: n.media, avaliacoes: n.total } : c; })
         .filter(c => c.ativo !== false && (!c.expira_em || c.expira_em > agora))   // expira_em: fim do plano pago
         .sort((a, b) => (RANK[a.secao] ?? 1) - (RANK[b.secao] ?? 1));              // sort é estável: mantém a ordem dentro de cada plano
     // cidades/categorias novas vindas dos cards do formulário (já aprovados) entram nos filtros
@@ -178,6 +180,80 @@ function criarEstrelas(d) {
     texto.textContent = n.toFixed(1).replace('.', ',') + (d.avaliacoes ? ` (${d.avaliacoes})` : '');
     box.append(icones, texto);
     return box;
+}
+
+/* ---- Avaliação (1 a 5 estrelas) — só aparece no card expandido ---- */
+function lerLocal(chave, padrao) {
+    try { const v = localStorage.getItem(chave); return v == null ? padrao : v; } catch (_) { return padrao; }
+}
+function gravarLocal(chave, valor) { try { localStorage.setItem(chave, valor); } catch (_) {} }
+function idAvaliador() {
+    let id = lerLocal('avaliador_id', '');
+    if (!/^[\w-]{8,64}$/.test(id)) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+        gravarLocal('avaliador_id', id);
+    }
+    return id;
+}
+function minhasNotas() { try { return JSON.parse(lerLocal('minhas_notas', '{}')) || {}; } catch (_) { return {}; } }
+
+function criarAvaliar(d) {
+    const box = criar('div', 'avaliar');
+    const rotulo = criar('span', 'avaliar-rotulo');
+    rotulo.textContent = 'Avalie este negócio';
+    const linha = criar('div', 'avaliar-estrelas');
+    linha.setAttribute('role', 'group');
+    linha.setAttribute('aria-label', 'Dar nota de 1 a 5');
+    const minha = minhasNotas()[d.id] || 0;
+    for (let i = 1; i <= 5; i++) {
+        const b = criar('button', 'avaliar-estrela' + (i <= minha ? ' on' : ''));
+        b.type = 'button';
+        b.dataset.nota = i;
+        b.textContent = '★';
+        b.setAttribute('aria-label', `${i} ${i === 1 ? 'estrela' : 'estrelas'}`);
+        linha.appendChild(b);
+    }
+    const msg = criar('span', 'avaliar-msg');
+    msg.setAttribute('aria-live', 'polite');
+    if (minha) msg.textContent = `Sua nota: ${minha}`;
+    // campo-isca anti-robô (invisível)
+    const isca = criar('input', 'avaliar-isca');
+    isca.type = 'text'; isca.name = 'website'; isca.tabIndex = -1; isca.autocomplete = 'off';
+    isca.setAttribute('aria-hidden', 'true');
+    box.append(rotulo, linha, msg, isca);
+    return box;
+}
+
+function iniciarAvaliacoes() {
+    catalogo.addEventListener('click', async (e) => {
+        const b = e.target.closest('.avaliar-estrela');
+        if (!b) return;
+        const card = b.closest('.item');
+        const box = b.closest('.avaliar');
+        const msg = box.querySelector('.avaliar-msg');
+        const nota = Number(b.dataset.nota);
+        box.classList.add('enviando');
+        msg.textContent = 'Enviando...';
+        try {
+            const r = await fetch(`${CONFIG.apiBase}/api/avaliar`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ card_id: card.dataset.id, nota, dispositivo: idAvaliador(), website: box.querySelector('.avaliar-isca').value })
+            });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) { msg.textContent = j.erro || 'Não foi possível avaliar agora.'; return; }
+            const mn = minhasNotas(); mn[card.dataset.id] = nota; gravarLocal('minhas_notas', JSON.stringify(mn));
+            box.querySelectorAll('.avaliar-estrela').forEach((x, i) => x.classList.toggle('on', i < nota));
+            msg.textContent = 'Obrigado! Sua nota: ' + nota;
+            // atualiza as estrelas do resumo do card
+            const novo = criarEstrelas({ nota: j.media, avaliacoes: j.total });
+            const velho = card.querySelector(':scope > .estrelas');
+            if (velho) velho.replaceWith(novo);
+            else (card.querySelector(':scope > strong') || card.querySelector(':scope > h3')).after(novo);
+        } catch (_) {
+            msg.textContent = 'Sem conexão. Tente de novo.';
+        } finally { box.classList.remove('enviando'); }
+    });
 }
 
 // Botões pequenos de WhatsApp e Instagram do card compacto (o texto fica direto no <a>, sem <span>,
@@ -276,8 +352,16 @@ function criarCard(d) {
             corpo.appendChild(criarBloco(e));
         }
     });
+    card.appendChild(criarAvaliar(d));
     card.appendChild(criarBotaoCompacto());
     return card;
+}
+
+// texto usado na busca: sem os botões/estrelas/avaliação (que não são conteúdo do negócio)
+function textoBusca(el) {
+    const c = el.cloneNode(true);
+    c.querySelectorAll('.avaliar, .card-toggle, .estrelas, .card-acoes').forEach(n => n.remove());
+    return c.textContent;
 }
 
 function renderizarCards(lista) {
@@ -285,7 +369,7 @@ function renderizarCards(lista) {
     cards = lista.map(dados => {
         const el = criarCard(dados);
         frag.appendChild(el);
-        return { dados, el, busca: normalizar(el.textContent.replace('Exibir completo', '')) };
+        return { dados, el, busca: normalizar(textoBusca(el)) };
     });
     catalogo.replaceChildren(frag);
 }
@@ -863,6 +947,7 @@ async function iniciar() {
     iniciarRastreamento();
     iniciarCompartilhar();
     iniciarCompactar();
+    iniciarAvaliacoes();
     iniciarMacros();
     iniciarBarraFiltros();
     iniciarVoltarTopo();

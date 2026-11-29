@@ -108,7 +108,18 @@ async function arquivarLote(env, cards) {
 
 export async function onRequestGet({ request, env }) {
   if (!autorizado(request, env)) return json({ erro: 'Não autorizado' }, 401);
-  const status = new URL(request.url).searchParams.get('status') || 'em_analise';
+  const sp = new URL(request.url).searchParams;
+  if (sp.get('avaliacoes')) {
+    const { results } = await env.DB.prepare(
+      `SELECT id, card_id, nota, ip_hash, atualizado_em FROM ${T.av} ORDER BY atualizado_em DESC LIMIT 200`).all();
+    // nome do card: cadastros.json + D1
+    const nomes = {};
+    try { ((await lerArquivoEstatico(env, request, 'cadastros.json')).cadastros || []).forEach(c => { nomes[c.id] = c.nome; }); } catch (_) {}
+    const { results: d1 } = await env.DB.prepare(`SELECT id, nome FROM ${T.cad}`).all();
+    d1.forEach(c => { nomes['d1-' + c.id] = c.nome; });
+    return json({ avaliacoes: results.map(r => ({ ...r, nome: nomes[r.card_id] || r.card_id })) });
+  }
+  const status = sp.get('status') || 'em_analise';
   const { results } = await env.DB.prepare(
     `SELECT id,plano,status,nome,slogan,descricao,whatsapp,instagram,cidades,categorias,filtros_novos,imagem_id,criado_em,pago_em,ativo_em,expira_em
      FROM ${T.cad} WHERE status=? ORDER BY criado_em ASC LIMIT 100`).bind(status).all();
@@ -129,6 +140,14 @@ export async function onRequestPost({ request, env }) {
       const resta = results.length - n;
       return json({ ok: true, aviso: `${n} card(s) enviados ao GitHub em 1 commit.` + (resta > 0 ? ` Restam ${resta}: clique de novo para o próximo lote.` : '') + ' O deploy leva ~1 minuto.' });
     } catch (e) { return json({ erro: String(e.message || e) }, 500); }
+  }
+  if (acao === 'apagar_avaliacao') {
+    await env.DB.prepare(`DELETE FROM ${T.av} WHERE id=?`).bind(Number(corpo.av_id)).run();
+    return json({ ok: true, aviso: 'Avaliação apagada.' });
+  }
+  if (acao === 'apagar_avaliacoes_card') {
+    const r = await env.DB.prepare(`DELETE FROM ${T.av} WHERE card_id=?`).bind(String(corpo.card_id || '')).run();
+    return json({ ok: true, aviso: `${r.meta.changes} avaliação(ões) apagadas.` });
   }
   const agora = Date.now();
   const c = await env.DB.prepare(`SELECT * FROM ${T.cad} WHERE id=?`).bind(id).first();

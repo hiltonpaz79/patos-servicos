@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin - Patos Serviços</title>
-<link rel="icon" type="image/png" href="imagens_icons/favicon_admin.png?v=2">
+<link rel="icon" type="image/png" href="imagens_icons/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <body>
 <div class="pagina">
 <header class="cabecalho">
-  <img src="imagens_icons/admin_logo.png?v=2" alt="Patos Serviços">
+  <img src="imagens_icons/logo-patos-servicos.png" alt="Patos Serviços">
   <h1>Painel de aprovação</h1>
   <p>Admin - Patos Serviços</p>
 </header>
@@ -26,6 +26,7 @@
     <option value="recusado">Recusados</option>
     <option value="removido">Removidos</option>
     <option value="arquivado">Arquivados (já no GitHub)</option>
+    <option value="avaliacoes">⭐ Avaliações</option>
   </select>
   <button id="recarregar">Atualizar</button>
   <button id="arquivarTodos" class="ok" hidden>Arquivar todos os ativos</button>
@@ -41,7 +42,34 @@ const dt = (t) => t ? new Date(t).toLocaleDateString('pt-BR') : '—';
 const txt = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
 const attr = (s) => txt(s).replace(/"/g, '&quot;');
 
+async function carregarAvaliacoes() {
+  $('arquivarTodos').hidden = true;
+  const r = await fetch('/api/admin?avaliacoes=1', { headers: { Authorization: 'Bearer ' + token } });
+  if (r.status === 401) { $('lista').innerHTML = '<p class="vazio">Token inválido. Recarregue a página.</p>'; return; }
+  const { avaliacoes } = await r.json();
+  $('lista').innerHTML = avaliacoes.length ? '' : '<p class="vazio">Nenhuma avaliação ainda.</p>';
+  const post = async (corpo) => {
+    const rr = await fetch('/api/admin', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+    const j = await rr.json().catch(() => ({}));
+    if (!rr.ok) alert('Erro: ' + (j.erro || rr.status));
+    carregarAvaliacoes();
+  };
+  avaliacoes.forEach(a => {
+    const d = document.createElement('div'); d.className = 'c';
+    d.innerHTML = `<p class="nome">${txt(a.nome)}</p>
+      <p class="meta">${'★'.repeat(a.nota)}${'☆'.repeat(5 - a.nota)} (${a.nota}) · ${new Date(a.atualizado_em).toLocaleString('pt-BR')} · origem ${txt(a.ip_hash)}</p>
+      <div class="acoes"></div>`;
+    const ac = d.querySelector('.acoes');
+    const b1 = document.createElement('button'); b1.className = 'no'; b1.textContent = 'Apagar esta';
+    b1.onclick = () => confirm('Apagar esta avaliação?') && post({ acao: 'apagar_avaliacao', av_id: a.id });
+    const b2 = document.createElement('button'); b2.className = 'no'; b2.textContent = 'Apagar todas deste card';
+    b2.onclick = () => confirm('Apagar TODAS as avaliações de "' + a.nome + '"?') && post({ acao: 'apagar_avaliacoes_card', card_id: a.card_id });
+    ac.append(b1, b2);
+    $('lista').appendChild(d);
+  });
+}
 async function carregar() {
+  if ($('status').value === 'avaliacoes') return carregarAvaliacoes();
   const r = await fetch('/api/admin?status=' + $('status').value, { headers: { Authorization: 'Bearer ' + token } });
   if (r.status === 401) { sessionStorage.removeItem('adm'); $('lista').innerHTML = '<p class="vazio">Token inválido. Recarregue a página.</p>'; return; }
   const { itens } = await r.json();

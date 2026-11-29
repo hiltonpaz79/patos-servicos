@@ -182,3 +182,20 @@
 .macro-chip[aria-pressed="true"]:hover { background: var(--cor-tema-escura); border-color: var(--cor-tema-escura); color: #fff; }
 .macro-chip[aria-pressed="true"] svg { stroke: #fff; }
 .macro-chip:focus-visible { outline: 3px solid #041e3d; outline-offset: 2px; }
+
+/* ---------- Avaliação (aparece só no card expandido) ---------- */
+.avaliar { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 14px 0 6px; }
+.avaliar-rotulo { font-size: 0.85rem; font-weight: 600; color: #475569; }
+.avaliar-estrelas { display: flex; gap: 2px; }
+.avaliar-estrela {
+  background: none; border: 0; padding: 2px 3px; cursor: pointer;
+  font-size: 1.9rem; line-height: 1; color: #cbd5e1; transition: transform .12s, color .12s;
+}
+.avaliar-estrela.on { color: #f5b301; }
+.avaliar-estrelas:hover .avaliar-estrela { color: #f5b301; }
+.avaliar-estrela:hover ~ .avaliar-estrela { color: #cbd5e1; }
+.avaliar-estrela:hover { transform: scale(1.15); }
+.avaliar-estrela:focus-visible { outline: 3px solid #041e3d; outline-offset: 2px; border-radius: 4px; }
+.avaliar.enviando { opacity: .6; pointer-events: none; }
+.avaliar-msg { min-height: 1.1em; font-size: 0.8rem; color: #475569; text-align: center; }
+.avaliar-isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
