@@ -7,9 +7,9 @@
    TEMA DO SITE — única parte do CSS que muda entre Patos (laranja) e Ita (azul)
    ===================================================================== */
 :root {
-    --cor-tema: #e25101;                  /* cor da marca: topo do degradê e sombra dos cards premium */
-    --cor-tema-escura: #c2410c;           /* botões e textos de destaque (contraste ok com branco) */
-    --cor-tema-hover: #9a3412;            /* botão voltar ao topo ao passar o mouse */
+    --cor-tema: #ff8d35;                  /* cor da marca: topo do degradê e sombra dos cards premium */
+    --cor-tema-escura: #ff8d35;           /* botões e textos de destaque (contraste ok com branco) */
+    --cor-tema-hover: #c2410c;            /* botão voltar ao topo ao passar o mouse */
     --cor-tema-rgb: 226, 81, 1;           /* a cor da marca em RGB, para sombras com transparência */
     --cor-tema-escura-rgb: 194, 65, 12;
     --cor-texto-cabecalho: #041e3d;       /* texto do cabeçalho sobre o degradê */
