@@ -129,7 +129,10 @@ function criarBloco(e) {
     if (e.tipo === 'texto_solto') {
         const t = document.createElement('template');
         t.innerHTML = e.html;
-        return t.content;
+        // embrulha num <span>: texto solto (ex.: #hashtags) não pode ser escondido pelo CSS do card compacto; o <span> pode
+        const span = criar('span', 'texto-solto');
+        span.appendChild(t.content);
+        return span;
     }
     const n = criar(e.tag || 'p', e.classe);
     if (e.html != null) n.innerHTML = e.html;
@@ -550,38 +553,8 @@ function iniciarMacros() {
 }
 
 /* =========================
-   4. BARRA DE FILTROS FIXA + VOLTAR AO TOPO
+   4. VOLTAR AO TOPO (a barra de filtros não fica mais fixa)
 ========================= */
-function iniciarBarraFiltros() {
-    if (!barraFiltros || !sentinela) return;
-    const celular = window.matchMedia('(max-width: 600px)');
-    let fixa = false;
-
-    // Marca a barra como "fixa" quando ela encosta no topo da tela
-    new IntersectionObserver(([entrada]) => {
-        fixa = !entrada.isIntersecting && entrada.boundingClientRect.top < 0;
-        barraFiltros.classList.toggle('fixa', fixa);
-        if (!fixa) barraFiltros.classList.remove('escondida');
-    }).observe(sentinela);
-
-    // No celular: esconde ao rolar para baixo e volta ao rolar para cima
-    let ultimoY = window.scrollY;
-    let agendado = false;
-    window.addEventListener('scroll', () => {
-        if (agendado) return;
-        agendado = true;
-        requestAnimationFrame(() => {
-            const y = window.scrollY;
-            if (fixa && celular.matches && !barraFiltros.contains(document.activeElement)) {
-                if (y > ultimoY + 4) barraFiltros.classList.add('escondida');
-                else if (y < ultimoY - 4) barraFiltros.classList.remove('escondida');
-            }
-            ultimoY = y;
-            agendado = false;
-        });
-    }, { passive: true });
-}
-
 function iniciarVoltarTopo() {
     if (!btnTopo) return;
     const atualizar = () => btnTopo.classList.toggle('hidden-btn', window.scrollY < 600);
@@ -949,7 +922,6 @@ async function iniciar() {
     iniciarCompactar();
     iniciarAvaliacoes();
     iniciarMacros();
-    iniciarBarraFiltros();
     iniciarVoltarTopo();
     registrarAcesso();
     await carregarCatalogo();
